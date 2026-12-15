@@ -60,7 +60,7 @@ export default function Checkout() {
         amount: p.amount,
         currency: p.currency,
         order_id: p.orderId,
-        name: 'FoodGo',
+        name: 'Quickbites',
         description: `Order from ${cart.restaurant?.name}`,
         theme: { color: '#f97316' },
         handler: async (res) => {

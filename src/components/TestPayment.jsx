@@ -63,7 +63,7 @@ export default function TestPayment({ amount, merchant, onPaid, onClose }) {
         <div className="bg-slate-800 p-4 text-white">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs uppercase tracking-wide text-slate-300">{merchant || 'FoodGo'}</p>
+              <p className="text-xs uppercase tracking-wide text-slate-300">{merchant || 'Quickbites'}</p>
               <p className="text-2xl font-bold">₹{amount}</p>
             </div>
             {!busy && <button onClick={onClose} className="text-2xl leading-none text-slate-300 hover:text-white" aria-label="Close">×</button>}

@@ -20,7 +20,7 @@ export default function PanelLayout({ title, links }) {
       <aside className="border-b border-gray-200 bg-white md:w-56 md:border-b-0 md:border-r">
         <div className="flex items-center justify-between px-4 py-3 md:block">
           <div>
-            <p className="text-lg font-bold text-brand-600">🍔 FoodGo</p>
+            <p className="text-lg font-bold text-brand-600">🍔 Quickbites</p>
             <p className="text-xs text-gray-500">{title} · {user?.name}</p>
           </div>
           <button onClick={onLogout} className="flex items-center gap-1 text-sm text-gray-500 hover:text-red-500 md:mt-4"><FiLogOut /> Logout</button>

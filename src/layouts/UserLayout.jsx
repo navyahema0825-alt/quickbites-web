@@ -32,7 +32,7 @@ export default function UserLayout() {
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-[900] border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-          <Link to="/" className="text-xl font-bold text-brand-600">🍔 FoodGo</Link>
+          <Link to="/" className="text-xl font-bold text-brand-600">🍔 Quickbites</Link>
           <form onSubmit={onSearch} className="relative hidden flex-1 sm:block">
             <FiSearch className="absolute left-3 top-2.5 text-gray-400" />
             <input className="input pl-9" placeholder="Search restaurants or cuisine" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -65,7 +65,7 @@ export default function UserLayout() {
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6"><Outlet /></main>
-      <footer className="border-t border-gray-200 bg-white py-4 text-center text-xs text-gray-500">FoodGo · college project</footer>
+      <footer className="border-t border-gray-200 bg-white py-4 text-center text-xs text-gray-500">Quickbites · college project</footer>
     </div>
   )
 }

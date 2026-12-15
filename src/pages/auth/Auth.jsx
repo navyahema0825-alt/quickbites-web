@@ -10,7 +10,7 @@ import { homeFor } from '../../app/utils'
 const Shell = ({ title, children }) => (
   <div className="flex min-h-screen items-center justify-center bg-brand-50 p-4">
     <div className="card w-full max-w-md p-6">
-      <Link to="/" className="mb-1 block text-center text-2xl font-bold text-brand-600">🍔 FoodGo</Link>
+      <Link to="/" className="mb-1 block text-center text-2xl font-bold text-brand-600">🍔 Quickbites</Link>
       <h1 className="mb-5 text-center text-lg font-semibold">{title}</h1>
       {children}
     </div>
