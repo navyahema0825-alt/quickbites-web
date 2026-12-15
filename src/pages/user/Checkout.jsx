@@ -9,6 +9,7 @@ import TestPayment from '../../components/TestPayment'
 import { Empty } from '../../components/ui'
 import useCart from '../../hooks/useCart'
 import { BillRows } from './Cart'
+import { useT } from '../../app/i18n'
 
 const loadRazorpay = () =>
   new Promise((resolve, reject) => {
@@ -21,6 +22,7 @@ const loadRazorpay = () =>
   })
 
 export default function Checkout() {
+  const { t } = useT()
   const { cart } = useCart()
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -32,18 +34,18 @@ export default function Checkout() {
   useEffect(() => { if (loc?.text) setText(loc.text) }, [loc])
 
   if (!cart.items.length)
-    return <Empty icon="🛒" title="Nothing to checkout"><Link to="/restaurants" className="text-brand-600">Browse restaurants</Link></Empty>
+    return <Empty icon="🛒" title={t('co.nothing')}><Link to="/restaurants" className="text-brand-600">{t('home.browse')}</Link></Empty>
 
   const verify = async (payload, address) => {
     const { data } = await api.post('/payments/razorpay/verify', { ...payload, address })
     await dispatch(fetchCart())
-    toast.success('Order placed!')
+    toast.success(t('co.placed'))
     navigate(`/orders/${data.data.order._id}?placed=1`, { replace: true })
   }
 
   const pay = async () => {
-    if (!loc) return toast.error('Pick your delivery location on the map')
-    if (!text.trim()) return toast.error('Enter your delivery address')
+    if (!loc) return toast.error(t('co.pickLocation'))
+    if (!text.trim()) return toast.error(t('co.enterAddress'))
     const address = { text: text.trim(), lat: loc.lat, lng: loc.lng }
     setBusy(true)
     try {
@@ -94,22 +96,22 @@ export default function Checkout() {
           onPaid={onTestPaid} onClose={() => { setTestPay(null); setBusy(false) }} />
       )}
       <div className="space-y-4 lg:col-span-2">
-        <h1 className="text-xl font-semibold">Delivery address</h1>
+        <h1 className="text-xl font-semibold">{t('co.address')}</h1>
         <MapPicker value={loc} onChange={setLoc} />
         <div>
-          <label className="label">Full address (house no, street, landmark)</label>
-          <textarea className="input" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="Pick a point on the map, then edit the address here" />
+          <label className="label">{t('co.fullAddress')}</label>
+          <textarea className="input" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('co.addressPh')} />
         </div>
       </div>
       <div className="card h-fit p-4">
-        <h2 className="mb-1 font-semibold">Order summary</h2>
+        <h2 className="mb-1 font-semibold">{t('co.summary')}</h2>
         <p className="mb-3 text-sm text-gray-500">{cart.restaurant?.name}</p>
         <ul className="mb-3 space-y-1 text-sm">
           {cart.items.map((l) => <li key={l.item} className="flex justify-between"><span>{l.qty} × {l.name}</span><span>₹{l.lineTotal}</span></li>)}
         </ul>
         <BillRows cart={cart} />
-        <button className="btn-primary mt-4 w-full" disabled={busy} onClick={pay}>{busy ? 'Processing…' : 'Pay now'}</button>
-        <p className="mt-2 text-center text-xs text-gray-400">Test payments only · no real money</p>
+        <button className="btn-primary mt-4 w-full" disabled={busy} onClick={pay}>{busy ? t('co.processing') : t('co.pay')}</button>
+        <p className="mt-2 text-center text-xs text-gray-400">{t('co.testOnly')}</p>
       </div>
     </div>
   )

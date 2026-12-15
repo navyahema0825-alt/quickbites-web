@@ -5,8 +5,10 @@ import { FiShoppingCart, FiLogOut, FiSearch } from 'react-icons/fi'
 import { logout } from '../app/authSlice'
 import { fetchCart, resetCart } from '../app/cartSlice'
 import { homeFor } from '../app/utils'
+import { LangSwitch, useT } from '../app/i18n'
 
 export default function UserLayout() {
+  const { t } = useT()
   const { user } = useSelector((s) => s.auth)
   const cart = useSelector((s) => s.cart.cart)
   const dispatch = useDispatch()
@@ -35,13 +37,14 @@ export default function UserLayout() {
           <Link to="/" className="text-xl font-bold text-brand-600">🍔 Quickbites</Link>
           <form onSubmit={onSearch} className="relative hidden flex-1 sm:block">
             <FiSearch className="absolute left-3 top-2.5 text-gray-400" />
-            <input className="input pl-9" placeholder="Search restaurants or cuisine" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input className="input pl-9" placeholder={t('nav.searchPh')} value={q} onChange={(e) => setQ(e.target.value)} />
           </form>
-          <nav className="ml-auto flex items-center gap-4 text-sm">
-            <NavLink to="/restaurants" className="hidden hover:text-brand-600 sm:block">Restaurants</NavLink>
+          <nav className="ml-auto flex items-center gap-3 text-sm sm:gap-4">
+            <LangSwitch />
+            <NavLink to="/restaurants" className="hidden hover:text-brand-600 sm:block">{t('nav.restaurants')}</NavLink>
             {user?.role === 'user' && (
               <>
-                <NavLink to="/orders" className="hover:text-brand-600">Orders</NavLink>
+                <NavLink to="/orders" className="hover:text-brand-600">{t('nav.orders')}</NavLink>
                 <Link to="/cart" className="relative text-xl hover:text-brand-600">
                   <FiShoppingCart />
                   {count > 0 && (
@@ -50,22 +53,22 @@ export default function UserLayout() {
                 </Link>
               </>
             )}
-            {user && user.role !== 'user' && <Link to={homeFor(user.role)} className="btn-primary py-1">Open panel</Link>}
+            {user && user.role !== 'user' && <Link to={homeFor(user.role)} className="btn-primary py-1">{t('nav.openPanel')}</Link>}
             {user ? (
-              <button onClick={onLogout} title="Log out" className="flex items-center gap-1 text-gray-600 hover:text-red-500">
+              <button onClick={onLogout} title={t('nav.logout')} className="flex items-center gap-1 text-gray-600 hover:text-red-500">
                 <span className="hidden sm:inline">{user.name.split(' ')[0]}</span><FiLogOut />
               </button>
             ) : (
               <>
-                <Link to="/login" className="hover:text-brand-600">Login</Link>
-                <Link to="/register" className="btn-primary py-1">Sign up</Link>
+                <Link to="/login" className="hover:text-brand-600">{t('nav.login')}</Link>
+                <Link to="/register" className="btn-primary py-1">{t('nav.signup')}</Link>
               </>
             )}
           </nav>
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6"><Outlet /></main>
-      <footer className="border-t border-gray-200 bg-white py-4 text-center text-xs text-gray-500">Quickbites · college project</footer>
+      <footer className="border-t border-gray-200 bg-white py-4 text-center text-xs text-gray-500">{t('footer')}</footer>
     </div>
   )
 }

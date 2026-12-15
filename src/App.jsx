@@ -14,15 +14,15 @@ import { AdminItems, AdminOrders, AdminRestaurants, AdminUsers } from './pages/a
 import { RiderActive, RiderAvailable, RiderHistory } from './pages/rider/Rider'
 
 const adminLinks = [
-  { to: '/admin/orders', label: '🧾 Orders' },
-  { to: '/admin/restaurants', label: '🏪 Restaurants' },
-  { to: '/admin/items', label: '🍕 Food items' },
-  { to: '/admin/users', label: '👥 Users' },
+  { to: '/admin/orders', k: 'admin.orders' },
+  { to: '/admin/restaurants', k: 'admin.restaurants' },
+  { to: '/admin/items', k: 'admin.items' },
+  { to: '/admin/users', k: 'admin.users' },
 ]
 const riderLinks = [
-  { to: '/rider', label: '🔔 Available', end: true },
-  { to: '/rider/active', label: '🛵 Active' },
-  { to: '/rider/history', label: '📜 History' },
+  { to: '/rider', k: 'rider.tabAvailable', end: true },
+  { to: '/rider/active', k: 'rider.tabActive' },
+  { to: '/rider/history', k: 'rider.tabHistory' },
 ]
 
 const NotFound = () => (

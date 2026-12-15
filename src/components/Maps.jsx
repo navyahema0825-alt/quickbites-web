@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import L from 'leaflet'
 import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import { useT } from '../app/i18n'
 
 const emoji = (e) => L.divIcon({ html: e, className: 'emoji-marker', iconSize: [28, 28], iconAnchor: [14, 14] })
 export const ICONS = { restaurant: emoji('🍽️'), home: emoji('🏠'), rider: emoji('🛵'), pin: emoji('📍') }
@@ -49,6 +50,7 @@ function ClickHandler({ onPick }) {
 
 // Pick a location: click the map, drag the pin, search a place, or use GPS
 export function MapPicker({ value, onChange, height = 280 }) {
+  const { t } = useT()
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
@@ -91,9 +93,9 @@ export function MapPicker({ value, onChange, height = 280 }) {
   return (
     <div>
       <form onSubmit={search} className="mb-2 flex gap-2">
-        <input className="input" placeholder="Search area or landmark" value={q} onChange={(e) => setQ(e.target.value)} />
-        <button className="btn-outline" disabled={busy}>Search</button>
-        <button type="button" className="btn-outline whitespace-nowrap" onClick={locate}>📍 My location</button>
+        <input className="input" placeholder={t('map.searchPh')} value={q} onChange={(e) => setQ(e.target.value)} />
+        <button className="btn-outline" disabled={busy}>{t('map.search')}</button>
+        <button type="button" className="btn-outline whitespace-nowrap" onClick={locate}>{t('map.myLocation')}</button>
       </form>
       {msg && <p className="mb-2 text-xs text-red-500">{msg}</p>}
       <div style={{ height }} className="overflow-hidden rounded-xl border border-gray-200">
@@ -111,7 +113,7 @@ export function MapPicker({ value, onChange, height = 280 }) {
           )}
         </MapContainer>
       </div>
-      <p className="mt-1 text-xs text-gray-500">Click the map or drag the pin to set the exact location.</p>
+      <p className="mt-1 text-xs text-gray-500">{t('map.hint')}</p>
     </div>
   )
 }

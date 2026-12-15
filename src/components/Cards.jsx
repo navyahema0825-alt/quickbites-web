@@ -2,19 +2,24 @@ import { Link } from 'react-router-dom'
 import { FoodImg, VegDot } from './ui'
 import { money } from '../app/utils'
 import useCart from '../hooks/useCart'
+import { useT } from '../app/i18n'
 
-export const RestaurantCard = ({ r }) => (
+export const RestaurantCard = ({ r }) => {
+  const { t } = useT()
+  return (
   <Link to={`/restaurants/${r._id}`} className="card block overflow-hidden transition hover:shadow-md">
     <FoodImg src={r.image} alt={r.name} className="h-40 w-full" />
     <div className="p-4">
       <h3 className="font-semibold">{r.name}</h3>
       <p className="truncate text-sm text-gray-500">{(r.cuisine || []).join(', ') || r.description}</p>
-      <p className="mt-2 text-xs text-gray-500">📍 {r.address} · Delivery {money(r.deliveryFee)}</p>
+      <p className="mt-2 text-xs text-gray-500">📍 {r.address} · {t('card.delivery')} {money(r.deliveryFee)}</p>
     </div>
   </Link>
-)
+  )
+}
 
 export function FoodCard({ item, showRestaurant }) {
+  const { t } = useT()
   const { qtyOf, add, change } = useCart()
   const qty = qtyOf(item._id)
   return (
@@ -30,7 +35,7 @@ export function FoodCard({ item, showRestaurant }) {
         <div className="mt-auto flex items-center justify-between pt-2">
           <span className="font-semibold">{money(item.price)}</span>
           {!item.isAvailable ? (
-            <span className="text-xs text-red-500">Unavailable</span>
+            <span className="text-xs text-red-500">{t('card.unavailable')}</span>
           ) : qty ? (
             <div className="flex items-center overflow-hidden rounded-lg border border-brand-500 text-brand-600">
               <button className="px-3 py-1 hover:bg-brand-50" onClick={() => change(item._id, qty - 1)}>−</button>
@@ -38,7 +43,7 @@ export function FoodCard({ item, showRestaurant }) {
               <button className="px-3 py-1 hover:bg-brand-50" onClick={() => change(item._id, qty + 1)}>+</button>
             </div>
           ) : (
-            <button className="btn-primary px-4 py-1" onClick={() => add(item._id)}>Add</button>
+            <button className="btn-primary px-4 py-1" onClick={() => add(item._id)}>{t('card.add')}</button>
           )}
         </div>
       </div>

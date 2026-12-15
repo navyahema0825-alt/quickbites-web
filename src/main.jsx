@@ -8,15 +8,18 @@ import 'leaflet/dist/leaflet.css'
 import './index.css'
 import App from './App.jsx'
 import { store } from './app/store'
+import { LangProvider } from './app/i18n'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>
       <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || 'not-configured'}>
-        <BrowserRouter>
-          <App />
-          <Toaster position="top-center" />
-        </BrowserRouter>
+        <LangProvider>
+          <BrowserRouter>
+            <App />
+            <Toaster position="top-center" />
+          </BrowserRouter>
+        </LangProvider>
       </GoogleOAuthProvider>
     </Provider>
   </StrictMode>,

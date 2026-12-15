@@ -1,4 +1,5 @@
 import { STATUS } from '../app/utils'
+import { useT } from '../app/i18n'
 
 export const Spinner = ({ className = '' }) => (
   <div className={`flex justify-center py-10 ${className}`}>
@@ -15,8 +16,9 @@ export const Empty = ({ icon = '🍽️', title, children }) => (
 )
 
 export const StatusBadge = ({ status }) => {
+  const { t } = useT()
   const s = STATUS[status] || { label: status, color: 'bg-gray-100 text-gray-700' }
-  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${s.color}`}>{s.label}</span>
+  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${s.color}`}>{STATUS[status] ? t(`status.${status}`) : s.label}</span>
 }
 
 export const Modal = ({ open, onClose, title, children, wide }) => {

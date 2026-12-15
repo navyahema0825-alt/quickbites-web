@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useT } from '../app/i18n'
 
 // A fake payment screen for demos. It never talks to a real gateway and no real money moves.
 // Card 4111 1111 1111 1111 succeeds, 4000 0000 0000 0002 is declined. UPI success@upi succeeds, failure@upi fails.
@@ -33,6 +34,7 @@ function validateUpi(upi) {
 }
 
 export default function TestPayment({ amount, merchant, onPaid, onClose }) {
+  const { t } = useT()
   const [tab, setTab] = useState('card')
   const [card, setCard] = useState({ number: '', expiry: '', cvv: '', name: '' })
   const [upi, setUpi] = useState('')
@@ -68,19 +70,19 @@ export default function TestPayment({ amount, merchant, onPaid, onClose }) {
             </div>
             {!busy && <button onClick={onClose} className="text-2xl leading-none text-slate-300 hover:text-white" aria-label="Close">×</button>}
           </div>
-          <p className="mt-2 inline-block rounded bg-yellow-400 px-2 py-0.5 text-[11px] font-bold text-slate-900">TEST MODE · NO REAL MONEY</p>
+          <p className="mt-2 inline-block rounded bg-yellow-400 px-2 py-0.5 text-[11px] font-bold text-slate-900">{t('pay.test')}</p>
         </div>
 
         {state === 'success' ? (
           <div className="py-14 text-center">
             <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-3xl text-green-600">✓</div>
-            <p className="text-lg font-semibold">Payment successful</p>
-            <p className="text-sm text-gray-500">Placing your order…</p>
+            <p className="text-lg font-semibold">{t('pay.success')}</p>
+            <p className="text-sm text-gray-500">{t('pay.placing')}</p>
           </div>
         ) : (
           <form onSubmit={pay} className="space-y-3 p-4">
             <div className="grid grid-cols-2 gap-2 rounded-lg bg-gray-100 p-1 text-sm">
-              {[['card', '💳 Card'], ['upi', '📱 UPI']].map(([v, l]) => (
+              {[['card', t('pay.card')], ['upi', t('pay.upi')]].map(([v, l]) => (
                 <button key={v} type="button" disabled={busy} onClick={() => { setTab(v); setError('') }}
                   className={`rounded-md py-1.5 font-medium ${tab === v ? 'bg-white shadow' : 'text-gray-500'}`}>{l}</button>
               ))}
@@ -88,7 +90,7 @@ export default function TestPayment({ amount, merchant, onPaid, onClose }) {
 
             {tab === 'card' ? (
               <>
-                <input className="input" inputMode="numeric" placeholder="Card number" value={card.number} disabled={busy}
+                <input className="input" inputMode="numeric" placeholder={t('pay.cardNumber')} value={card.number} disabled={busy}
                   onChange={(e) => setCard({ ...card, number: fmtCard(e.target.value) })} />
                 <div className="grid grid-cols-2 gap-3">
                   <input className="input" inputMode="numeric" placeholder="MM/YY" value={card.expiry} disabled={busy}
@@ -96,24 +98,24 @@ export default function TestPayment({ amount, merchant, onPaid, onClose }) {
                   <input className="input" inputMode="numeric" type="password" placeholder="CVV" maxLength={3} value={card.cvv} disabled={busy}
                     onChange={(e) => setCard({ ...card, cvv: e.target.value.replace(/\D/g, '') })} />
                 </div>
-                <input className="input" placeholder="Name on card" value={card.name} disabled={busy}
+                <input className="input" placeholder={t('pay.name')} value={card.name} disabled={busy}
                   onChange={(e) => setCard({ ...card, name: e.target.value })} />
                 <button type="button" disabled={busy} className="text-xs text-brand-600 hover:underline"
                   onClick={() => setCard({ number: '4111 1111 1111 1111', expiry: '12/30', cvv: '123', name: 'Test User' })}>
-                  Fill test card
+                  {t('pay.fillCard')}
                 </button>
               </>
             ) : (
               <>
-                <input className="input" placeholder="UPI ID" value={upi} disabled={busy} onChange={(e) => setUpi(e.target.value.trim())} />
-                <button type="button" disabled={busy} className="text-xs text-brand-600 hover:underline" onClick={() => setUpi('success@upi')}>Fill test UPI ID</button>
+                <input className="input" placeholder={t('pay.upiId')} value={upi} disabled={busy} onChange={(e) => setUpi(e.target.value.trim())} />
+                <button type="button" disabled={busy} className="text-xs text-brand-600 hover:underline" onClick={() => setUpi('success@upi')}>{t('pay.fillUpi')}</button>
               </>
             )}
 
             {error && <p className="rounded-lg bg-red-50 p-2 text-sm text-red-600">{error}</p>}
 
             <button className="btn-primary w-full py-3" disabled={busy}>
-              {state === 'processing' ? 'Processing…' : `Pay ₹${amount}`}
+              {state === 'processing' ? t('pay.processing') : t('pay.pay', { amount })}
             </button>
             <div className="rounded-lg bg-gray-50 p-2 text-[11px] leading-relaxed text-gray-500">
               <b>Test details:</b> card 4111 1111 1111 1111, any future expiry, any CVV (4000 0000 0000 0002 is declined).

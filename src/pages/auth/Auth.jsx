@@ -6,10 +6,12 @@ import toast from 'react-hot-toast'
 import { googleLogin, login, register } from '../../app/authSlice'
 import { api, errMsg } from '../../app/api'
 import { homeFor } from '../../app/utils'
+import { LangSwitch, useT } from '../../app/i18n'
 
 const Shell = ({ title, children }) => (
   <div className="flex min-h-screen items-center justify-center bg-brand-50 p-4">
     <div className="card w-full max-w-md p-6">
+      <div className="mb-2 flex justify-end"><LangSwitch /></div>
       <Link to="/" className="mb-1 block text-center text-2xl font-bold text-brand-600">🍔 Quickbites</Link>
       <h1 className="mb-5 text-center text-lg font-semibold">{title}</h1>
       {children}
@@ -40,12 +42,13 @@ function GoogleButton({ role, onDone }) {
 }
 
 const ROLES = [
-  { v: 'user', label: '🍔 Customer', demo: ['user@demo.com', 'User@123'] },
-  { v: 'delivery', label: '🛵 Delivery', demo: ['rider1@demo.com', 'Rider@123'] },
-  { v: 'admin', label: '🛠️ Admin', demo: ['admin@demo.com', 'Admin@123'] },
+  { v: 'user', k: 'auth.customer', demo: ['user@demo.com', 'User@123'] },
+  { v: 'delivery', k: 'auth.delivery', demo: ['rider1@demo.com', 'Rider@123'] },
+  { v: 'admin', k: 'auth.admin', demo: ['admin@demo.com', 'Admin@123'] },
 ]
 
 export function Login() {
+  const { t } = useT()
   const [form, setForm] = useState({ email: '', password: '', role: 'user' })
   const [busy, setBusy] = useState(false)
   const dispatch = useDispatch()
@@ -63,24 +66,24 @@ export function Login() {
   }
 
   return (
-    <Shell title="Welcome back">
+    <Shell title={t('auth.welcome')}>
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <label className="label">I am a</label>
+          <label className="label">{t('auth.iam')}</label>
           <div className="grid grid-cols-3 gap-2 rounded-lg bg-gray-100 p-1 text-sm">
             {ROLES.map((r) => (
               <button key={r.v} type="button" onClick={() => setForm({ ...form, role: r.v })}
-                className={`rounded-md py-2 font-medium ${form.role === r.v ? 'bg-white text-brand-600 shadow' : 'text-gray-500'}`}>{r.label}</button>
+                className={`rounded-md py-2 font-medium ${form.role === r.v ? 'bg-white text-brand-600 shadow' : 'text-gray-500'}`}>{t(r.k)}</button>
             ))}
           </div>
         </div>
-        <div><label className="label">Email</label><input className="input" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
-        <div><label className="label">Password</label><input className="input" type="password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
-        <div className="text-right text-sm"><Link to="/forgot-password" className="text-brand-600 hover:underline">Forgot password?</Link></div>
-        <button className="btn-primary w-full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        <div><label className="label">{t('auth.email')}</label><input className="input" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+        <div><label className="label">{t('auth.password')}</label><input className="input" type="password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
+        <div className="text-right text-sm"><Link to="/forgot-password" className="text-brand-600 hover:underline">{t('auth.forgot')}</Link></div>
+        <button className="btn-primary w-full" disabled={busy}>{busy ? t('auth.signingIn') : t('auth.signin')}</button>
       </form>
       {form.role !== 'admin' && <GoogleButton role={form.role} onDone={done} />}
-      {form.role !== 'admin' && <p className="mt-5 text-center text-sm text-gray-600">New here? <Link to="/register" className="text-brand-600 hover:underline">Create an account</Link></p>}
+      {form.role !== 'admin' && <p className="mt-5 text-center text-sm text-gray-600">{t('auth.newHere')} <Link to="/register" className="text-brand-600 hover:underline">{t('auth.create')}</Link></p>}
       <button type="button" className="mt-4 w-full rounded-lg bg-gray-50 p-3 text-xs text-gray-500 hover:bg-gray-100"
         onClick={() => { const d = ROLES.find((r) => r.v === form.role).demo; setForm({ ...form, email: d[0], password: d[1] }) }}>
         Click to fill demo {form.role === 'delivery' ? 'delivery partner' : form.role} login
@@ -90,6 +93,7 @@ export function Login() {
 }
 
 export function Register() {
+  const { t } = useT()
   const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', role: 'user' })
   const [busy, setBusy] = useState(false)
   const dispatch = useDispatch()
@@ -106,28 +110,29 @@ export function Register() {
   }
 
   return (
-    <Shell title="Create your account">
+    <Shell title={t('auth.createYour')}>
       <div className="mb-4 grid grid-cols-2 gap-2 rounded-lg bg-gray-100 p-1 text-sm">
-        {[['user', 'Customer'], ['delivery', 'Delivery partner']].map(([v, l]) => (
+        {[['user', t('auth.customerTab')], ['delivery', t('auth.deliveryTab')]].map(([v, l]) => (
           <button key={v} type="button" onClick={() => setForm({ ...form, role: v })}
             className={`rounded-md py-2 font-medium ${form.role === v ? 'bg-white shadow' : 'text-gray-500'}`}>{l}</button>
         ))}
       </div>
       <form onSubmit={submit} className="space-y-4">
-        <div><label className="label">Full name</label><input className="input" required value={form.name} onChange={set('name')} /></div>
-        <div><label className="label">Email</label><input className="input" type="email" required value={form.email} onChange={set('email')} /></div>
-        <div><label className="label">Phone</label><input className="input" value={form.phone} onChange={set('phone')} /></div>
-        <div><label className="label">Password (min 6)</label><input className="input" type="password" minLength={6} required value={form.password} onChange={set('password')} /></div>
-        <button className="btn-primary w-full" disabled={busy}>{busy ? 'Creating…' : 'Sign up'}</button>
+        <div><label className="label">{t('auth.fullName')}</label><input className="input" required value={form.name} onChange={set('name')} /></div>
+        <div><label className="label">{t('auth.email')}</label><input className="input" type="email" required value={form.email} onChange={set('email')} /></div>
+        <div><label className="label">{t('auth.phone')}</label><input className="input" value={form.phone} onChange={set('phone')} /></div>
+        <div><label className="label">{t('auth.passwordMin')}</label><input className="input" type="password" minLength={6} required value={form.password} onChange={set('password')} /></div>
+        <button className="btn-primary w-full" disabled={busy}>{busy ? t('auth.creating') : t('auth.signup')}</button>
       </form>
       <GoogleButton role={form.role} onDone={(u) => navigate(homeFor(u.role), { replace: true })} />
-      <p className="mt-5 text-center text-sm text-gray-600">Already registered? <Link to="/login" className="text-brand-600 hover:underline">Sign in</Link></p>
+      <p className="mt-5 text-center text-sm text-gray-600">{t('auth.already')} <Link to="/login" className="text-brand-600 hover:underline">{t('auth.signin')}</Link></p>
     </Shell>
   )
 }
 
 // Three steps: email -> OTP -> new password
 export function ForgotPassword() {
+  const { t } = useT()
   const [step, setStep] = useState(1)
   const [email, setEmail] = useState('')
   const [otp, setOtp] = useState('')
@@ -139,8 +144,8 @@ export function ForgotPassword() {
 
   useEffect(() => {
     if (cooldown <= 0) return
-    const t = setTimeout(() => setCooldown(cooldown - 1), 1000)
-    return () => clearTimeout(t)
+    const timer = setTimeout(() => setCooldown(cooldown - 1), 1000)
+    return () => clearTimeout(timer)
   }, [cooldown])
 
   const run = async (fn) => {
@@ -175,31 +180,31 @@ export function ForgotPassword() {
   }
 
   return (
-    <Shell title="Reset password">
-      <p className="mb-4 text-center text-xs text-gray-500">Step {step} of 3</p>
+    <Shell title={t('auth.reset')}>
+      <p className="mb-4 text-center text-xs text-gray-500">{t('auth.step', { n: step })}</p>
       {step === 1 && (
         <form onSubmit={sendOtp} className="space-y-4">
-          <div><label className="label">Registered email</label><input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-          <button className="btn-primary w-full" disabled={busy}>Send OTP</button>
+          <div><label className="label">{t('auth.regEmail')}</label><input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+          <button className="btn-primary w-full" disabled={busy}>{t('auth.sendOtp')}</button>
         </form>
       )}
       {step === 2 && (
         <form onSubmit={verify} className="space-y-4">
-          <p className="text-sm text-gray-600">Enter the 6-digit OTP sent to <b>{email}</b></p>
+          <p className="text-sm text-gray-600">{t('auth.enterOtp')} <b>{email}</b></p>
           <input className="input text-center text-xl tracking-[0.5em]" inputMode="numeric" maxLength={6} required value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} />
-          <button className="btn-primary w-full" disabled={busy || otp.length !== 6}>Verify OTP</button>
+          <button className="btn-primary w-full" disabled={busy || otp.length !== 6}>{t('auth.verifyOtp')}</button>
           <button type="button" className="btn-outline w-full" disabled={busy || cooldown > 0} onClick={sendOtp}>
-            {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend OTP'}
+            {cooldown > 0 ? t('auth.resendIn', { n: cooldown }) : t('auth.resend')}
           </button>
         </form>
       )}
       {step === 3 && (
         <form onSubmit={reset} className="space-y-4">
-          <div><label className="label">New password</label><input className="input" type="password" minLength={6} required value={pw} onChange={(e) => setPw(e.target.value)} /></div>
-          <button className="btn-primary w-full" disabled={busy}>Update password</button>
+          <div><label className="label">{t('auth.newPassword')}</label><input className="input" type="password" minLength={6} required value={pw} onChange={(e) => setPw(e.target.value)} /></div>
+          <button className="btn-primary w-full" disabled={busy}>{t('auth.update')}</button>
         </form>
       )}
-      <p className="mt-5 text-center text-sm"><Link to="/login" className="text-brand-600 hover:underline">Back to sign in</Link></p>
+      <p className="mt-5 text-center text-sm"><Link to="/login" className="text-brand-600 hover:underline">{t('auth.back')}</Link></p>
     </Shell>
   )
 }
