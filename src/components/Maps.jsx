@@ -4,7 +4,7 @@ import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap, useMapEvents 
 
 const emoji = (e) => L.divIcon({ html: e, className: 'emoji-marker', iconSize: [28, 28], iconAnchor: [14, 14] })
 export const ICONS = { restaurant: emoji('🍽️'), home: emoji('🏠'), rider: emoji('🛵'), pin: emoji('📍') }
-export const DEFAULT_CENTER = [13.0827, 80.2707]
+export const DEFAULT_CENTER = [16.3067, 80.4365] // Guntur
 
 const Tiles = () => (
   <TileLayer
