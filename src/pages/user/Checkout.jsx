@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import { api, errMsg } from '../../app/api'
 import { fetchCart } from '../../app/cartSlice'
 import { MapPicker } from '../../components/Maps'
+import TestPayment from '../../components/TestPayment'
 import { Empty } from '../../components/ui'
 import useCart from '../../hooks/useCart'
 import { BillRows } from './Cart'
@@ -26,6 +27,7 @@ export default function Checkout() {
   const [loc, setLoc] = useState(null) // {lat, lng, text}
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
+  const [testPay, setTestPay] = useState(null) // {order, address}: fake payment screen (dev/demo mode)
 
   useEffect(() => { if (loc?.text) setText(loc.text) }, [loc])
 
@@ -48,9 +50,8 @@ export default function Checkout() {
       const { data } = await api.post('/payments/razorpay/create', { address })
       const p = data.data
       if (p.mock) {
-        // Server has no Razorpay keys (dev mode): simulate a successful payment
-        if (!window.confirm(`Dev mode: Razorpay is not configured.\nSimulate a successful payment of ₹${p.amount / 100}?`)) return setBusy(false)
-        await verify({ razorpay_order_id: p.orderId, razorpay_payment_id: `pay_mock_${Date.now()}`, razorpay_signature: 'mock_signature' }, address)
+        // Server has no Razorpay keys (demo mode): show the in-app test payment screen
+        setTestPay({ order: p, address })
         return
       }
       await loadRazorpay()
@@ -75,8 +76,23 @@ export default function Checkout() {
     }
   }
 
+  const onTestPaid = async () => {
+    const { order, address } = testPay
+    try {
+      await verify({ razorpay_order_id: order.orderId, razorpay_payment_id: `pay_test_${Date.now()}`, razorpay_signature: 'mock_signature' }, address)
+    } catch (e) {
+      toast.error(errMsg(e))
+      setTestPay(null)
+      setBusy(false)
+    }
+  }
+
   return (
     <div className="grid gap-6 lg:grid-cols-3">
+      {testPay && (
+        <TestPayment amount={testPay.order.amount / 100} merchant={cart.restaurant?.name}
+          onPaid={onTestPaid} onClose={() => { setTestPay(null); setBusy(false) }} />
+      )}
       <div className="space-y-4 lg:col-span-2">
         <h1 className="text-xl font-semibold">Delivery address</h1>
         <MapPicker value={loc} onChange={setLoc} />
@@ -92,8 +108,8 @@ export default function Checkout() {
           {cart.items.map((l) => <li key={l.item} className="flex justify-between"><span>{l.qty} × {l.name}</span><span>₹{l.lineTotal}</span></li>)}
         </ul>
         <BillRows cart={cart} />
-        <button className="btn-primary mt-4 w-full" disabled={busy} onClick={pay}>{busy ? 'Processing…' : 'Pay with Razorpay'}</button>
-        <p className="mt-2 text-center text-xs text-gray-400">Test mode · no real money</p>
+        <button className="btn-primary mt-4 w-full" disabled={busy} onClick={pay}>{busy ? 'Processing…' : 'Pay now'}</button>
+        <p className="mt-2 text-center text-xs text-gray-400">Test payments only · no real money</p>
       </div>
     </div>
   )
