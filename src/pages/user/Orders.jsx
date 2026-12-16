@@ -8,7 +8,7 @@ import { STATUS, STATUS_FLOW, fmtDate, money } from '../../app/utils'
 import { useT } from '../../app/i18n'
 
 export function Orders() {
-  const { t } = useT()
+  const { t, tr } = useT()
   const [data, setData] = useState(null)
   const [page, setPage] = useState(1)
   useEffect(() => {
@@ -24,8 +24,8 @@ export function Orders() {
         {data.orders.map((o) => (
           <Link key={o._id} to={`/orders/${o._id}`} className="card flex items-center justify-between gap-3 p-4 hover:shadow-md">
             <div className="min-w-0">
-              <p className="font-medium">{o.restaurant?.name}</p>
-              <p className="truncate text-sm text-gray-500">{o.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}</p>
+              <p className="font-medium">{tr(o.restaurant)}</p>
+              <p className="truncate text-sm text-gray-500">{o.items.map((i) => `${i.qty}× ${tr(i)}`).join(', ')}</p>
               <p className="text-xs text-gray-400">{fmtDate(o.createdAt)}</p>
             </div>
             <div className="text-right">
@@ -41,7 +41,7 @@ export function Orders() {
 }
 
 export function OrderDetail() {
-  const { t } = useT()
+  const { t, tr } = useT()
   const { id } = useParams()
   const [params] = useSearchParams()
   const [order, setOrder] = useState(null)
@@ -92,7 +92,7 @@ export function OrderDetail() {
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-xl font-semibold">{order.restaurant?.name}</h1>
+          <h1 className="text-xl font-semibold">{tr(order.restaurant)}</h1>
           <p className="text-sm text-gray-500">{t('ord.order')} #{order._id.slice(-6).toUpperCase()} · {fmtDate(order.createdAt)}</p>
         </div>
         <StatusBadge status={order.status} />
@@ -131,7 +131,7 @@ export function OrderDetail() {
         <div className="card p-4">
           <h2 className="mb-2 font-semibold">{t('ord.items')}</h2>
           <ul className="space-y-1 text-sm">
-            {order.items.map((i) => <li key={i.item} className="flex justify-between"><span>{i.qty} × {i.name}</span><span>{money(i.price * i.qty)}</span></li>)}
+            {order.items.map((i) => <li key={i.item} className="flex justify-between"><span>{i.qty} × {tr(i)}</span><span>{money(i.price * i.qty)}</span></li>)}
           </ul>
           <div className="mt-3 space-y-1 border-t pt-2 text-sm">
             <div className="flex justify-between"><span>{t('cart.subtotal')}</span><span>{money(order.pricing.subtotal)}</span></div>

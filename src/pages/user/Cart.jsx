@@ -18,7 +18,7 @@ export const BillRows = ({ cart }) => {
 }
 
 export default function Cart() {
-  const { t } = useT()
+  const { t, tr } = useT()
   const { cart, change } = useCart()
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -31,15 +31,15 @@ export default function Cart() {
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="lg:col-span-2">
         <div className="mb-3 flex items-center justify-between">
-          <h1 className="text-xl font-semibold">{t('cart.title')} · {cart.restaurant?.name}</h1>
+          <h1 className="text-xl font-semibold">{t('cart.title')} · {tr(cart.restaurant)}</h1>
           <button className="text-sm text-red-500" onClick={() => dispatch(clearCart())}>{t('cart.clear')}</button>
         </div>
         <div className="space-y-3">
           {cart.items.map((l) => (
             <div key={l.item} className="card flex items-center gap-3 p-3">
-              <FoodImg src={l.image} alt={l.name} className="h-16 w-16 rounded-lg" />
+              <FoodImg src={l.image} alt={tr(l)} className="h-16 w-16 rounded-lg" />
               <div className="flex-1">
-                <p className="font-medium">{l.name}</p>
+                <p className="font-medium">{tr(l)}</p>
                 <p className="text-sm text-gray-500">{money(l.price)} {!l.isAvailable && <span className="text-red-500">· {t('card.unavailable')}</span>}</p>
               </div>
               <div className="flex items-center overflow-hidden rounded-lg border">

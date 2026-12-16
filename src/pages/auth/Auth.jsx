@@ -42,9 +42,9 @@ function GoogleButton({ role, onDone }) {
 }
 
 const ROLES = [
-  { v: 'user', k: 'auth.customer', demo: ['user@demo.com', 'User@123'] },
-  { v: 'delivery', k: 'auth.delivery', demo: ['rider1@demo.com', 'Rider@123'] },
-  { v: 'admin', k: 'auth.admin', demo: ['admin@demo.com', 'Admin@123'] },
+  { v: 'user', k: 'auth.customer' },
+  { v: 'delivery', k: 'auth.delivery' },
+  { v: 'admin', k: 'auth.admin' },
 ]
 
 export function Login() {
@@ -84,10 +84,6 @@ export function Login() {
       </form>
       {form.role !== 'admin' && <GoogleButton role={form.role} onDone={done} />}
       {form.role !== 'admin' && <p className="mt-5 text-center text-sm text-gray-600">{t('auth.newHere')} <Link to="/register" className="text-brand-600 hover:underline">{t('auth.create')}</Link></p>}
-      <button type="button" className="mt-4 w-full rounded-lg bg-gray-50 p-3 text-xs text-gray-500 hover:bg-gray-100"
-        onClick={() => { const d = ROLES.find((r) => r.v === form.role).demo; setForm({ ...form, email: d[0], password: d[1] }) }}>
-        Click to fill demo {form.role === 'delivery' ? 'delivery partner' : form.role} login
-      </button>
     </Shell>
   )
 }

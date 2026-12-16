@@ -22,7 +22,7 @@ const loadRazorpay = () =>
   })
 
 export default function Checkout() {
-  const { t } = useT()
+  const { t, tr } = useT()
   const { cart } = useCart()
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -92,7 +92,7 @@ export default function Checkout() {
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       {testPay && (
-        <TestPayment amount={testPay.order.amount / 100} merchant={cart.restaurant?.name}
+        <TestPayment amount={testPay.order.amount / 100} merchant={tr(cart.restaurant)}
           onPaid={onTestPaid} onClose={() => { setTestPay(null); setBusy(false) }} />
       )}
       <div className="space-y-4 lg:col-span-2">
@@ -105,9 +105,9 @@ export default function Checkout() {
       </div>
       <div className="card h-fit p-4">
         <h2 className="mb-1 font-semibold">{t('co.summary')}</h2>
-        <p className="mb-3 text-sm text-gray-500">{cart.restaurant?.name}</p>
+        <p className="mb-3 text-sm text-gray-500">{tr(cart.restaurant)}</p>
         <ul className="mb-3 space-y-1 text-sm">
-          {cart.items.map((l) => <li key={l.item} className="flex justify-between"><span>{l.qty} × {l.name}</span><span>₹{l.lineTotal}</span></li>)}
+          {cart.items.map((l) => <li key={l.item} className="flex justify-between"><span>{l.qty} × {tr(l)}</span><span>₹{l.lineTotal}</span></li>)}
         </ul>
         <BillRows cart={cart} />
         <button className="btn-primary mt-4 w-full" disabled={busy} onClick={pay}>{busy ? t('co.processing') : t('co.pay')}</button>

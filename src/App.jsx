@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
+import { useT } from './app/i18n'
 import { fetchMe } from './app/authSlice'
 import ProtectedRoute from './components/ProtectedRoute'
 import UserLayout from './layouts/UserLayout'
@@ -25,9 +26,10 @@ const riderLinks = [
   { to: '/rider/history', k: 'rider.tabHistory' },
 ]
 
-const NotFound = () => (
-  <div className="py-24 text-center"><p className="text-5xl">🤷</p><p className="mt-2 text-lg font-semibold">Page not found</p><a href="/" className="text-brand-600">Go home</a></div>
-)
+const NotFound = () => {
+  const { t } = useT()
+  return <div className="py-24 text-center"><p className="text-5xl">🤷</p><p className="mt-2 text-lg font-semibold">{t('nf.title')}</p><a href="/" className="text-brand-600">{t('nf.home')}</a></div>
+}
 
 export default function App() {
   const dispatch = useDispatch()

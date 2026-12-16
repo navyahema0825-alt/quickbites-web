@@ -1,10 +1,12 @@
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import { useT } from '../app/i18n'
 import { addToCart, clearCart, setQty } from '../app/cartSlice'
 
 // Add / change quantity with the "clear cart?" prompt for another restaurant
 export default function useCart() {
+  const { t } = useT()
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const user = useSelector((s) => s.auth.user)
@@ -14,14 +16,14 @@ export default function useCart() {
 
   const add = async (itemId) => {
     if (!user) {
-      toast('Please log in to order')
+      toast(t('cart.loginToOrder'))
       return navigate('/login', { state: { from: location.pathname } })
     }
-    if (user.role !== 'user') return toast.error('Only customers can order food')
+    if (user.role !== 'user') return toast.error(t('cart.onlyCustomers'))
     const res = await dispatch(addToCart({ itemId }))
     if (addToCart.rejected.match(res)) {
       if (res.payload?.code === 'DIFFERENT_RESTAURANT') {
-        if (window.confirm('Your cart has items from another restaurant. Clear it and add this item?')) {
+        if (window.confirm(t('cart.differentRest'))) {
           await dispatch(clearCart())
           await dispatch(addToCart({ itemId }))
         }

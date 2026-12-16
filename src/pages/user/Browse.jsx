@@ -76,7 +76,7 @@ export function Restaurants() {
 }
 
 export function RestaurantDetail() {
-  const { t } = useT()
+  const { t, tr } = useT()
   const { id } = useParams()
   const [data, setData] = useState(null)
   const [error, setError] = useState(false)
@@ -86,16 +86,16 @@ export function RestaurantDetail() {
   if (error) return <Empty icon="😕" title={t('rest.notFound')}><Link to="/restaurants" className="text-brand-600">{t('rest.back')}</Link></Empty>
   if (!data) return <Spinner />
   const { restaurant: r, items } = data
-  const groups = items.reduce((acc, i) => ((acc[i.category || 'Other'] ||= []).push(i), acc), {})
+  const groups = items.reduce((acc, i) => ((acc[tr(i, 'category') || t('item.other')] ||= []).push(i), acc), {})
   return (
     <div>
       <div className="card mb-6 flex flex-col gap-4 overflow-hidden sm:flex-row">
-        <FoodImg src={r.image} alt={r.name} className="h-48 w-full sm:h-auto sm:w-64" />
+        <FoodImg src={r.image} alt={tr(r)} className="h-48 w-full sm:h-auto sm:w-64" />
         <div className="p-4">
-          <h1 className="text-2xl font-bold">{r.name}</h1>
-          <p className="text-gray-500">{(r.cuisine || []).join(' · ')}</p>
-          {r.description && <p className="mt-2 text-sm">{r.description}</p>}
-          <p className="mt-3 text-sm text-gray-600">📍 {r.address}</p>
+          <h1 className="text-2xl font-bold">{tr(r)}</h1>
+          <p className="text-gray-500">{(tr(r, 'cuisine') || []).join(' · ')}</p>
+          {r.description && <p className="mt-2 text-sm">{tr(r, 'description')}</p>}
+          <p className="mt-3 text-sm text-gray-600">📍 {tr(r, 'address')}</p>
           <p className="text-sm text-gray-600">🛵 {t('card.feeLine')} {money(r.deliveryFee)}</p>
         </div>
       </div>

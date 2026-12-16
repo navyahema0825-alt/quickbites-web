@@ -5,33 +5,33 @@ import useCart from '../hooks/useCart'
 import { useT } from '../app/i18n'
 
 export const RestaurantCard = ({ r }) => {
-  const { t } = useT()
+  const { t, tr } = useT()
   return (
   <Link to={`/restaurants/${r._id}`} className="card block overflow-hidden transition hover:shadow-md">
-    <FoodImg src={r.image} alt={r.name} className="h-40 w-full" />
+    <FoodImg src={r.image} alt={tr(r)} className="h-40 w-full" />
     <div className="p-4">
-      <h3 className="font-semibold">{r.name}</h3>
-      <p className="truncate text-sm text-gray-500">{(r.cuisine || []).join(', ') || r.description}</p>
-      <p className="mt-2 text-xs text-gray-500">📍 {r.address} · {t('card.delivery')} {money(r.deliveryFee)}</p>
+      <h3 className="font-semibold">{tr(r)}</h3>
+      <p className="truncate text-sm text-gray-500">{(tr(r, 'cuisine') || []).join(', ') || tr(r, 'description')}</p>
+      <p className="mt-2 text-xs text-gray-500">📍 {tr(r, 'address')} · {t('card.delivery')} {money(r.deliveryFee)}</p>
     </div>
   </Link>
   )
 }
 
 export function FoodCard({ item, showRestaurant }) {
-  const { t } = useT()
+  const { t, tr } = useT()
   const { qtyOf, add, change } = useCart()
   const qty = qtyOf(item._id)
   return (
     <div className={`card flex gap-3 p-3 ${!item.isAvailable ? 'opacity-60' : ''}`}>
-      <FoodImg src={item.image} alt={item.name} className="h-24 w-24 shrink-0 rounded-lg" />
+      <FoodImg src={item.image} alt={tr(item)} className="h-24 w-24 shrink-0 rounded-lg" />
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-center gap-2">
           <VegDot veg={item.isVeg} />
-          <h4 className="truncate font-medium">{item.name}</h4>
+          <h4 className="truncate font-medium">{tr(item)}</h4>
         </div>
-        {showRestaurant && item.restaurant?.name && <p className="text-xs text-gray-500">{item.restaurant.name}</p>}
-        {item.description && <p className="line-clamp-1 text-xs text-gray-500">{item.description}</p>}
+        {showRestaurant && item.restaurant?.name && <p className="text-xs text-gray-500">{tr(item.restaurant)}</p>}
+        {item.description && <p className="line-clamp-2 text-xs text-gray-500">{tr(item, 'description')}</p>}
         <div className="mt-auto flex items-center justify-between pt-2">
           <span className="font-semibold">{money(item.price)}</span>
           {!item.isAvailable ? (

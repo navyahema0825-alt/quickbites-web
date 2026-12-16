@@ -9,18 +9,18 @@ import { fmtDate, money } from '../../app/utils'
 import { useT } from '../../app/i18n'
 
 const OrderSummary = ({ o }) => {
-  const { t } = useT()
+  const { t, tr } = useT()
   return (
   <>
     <div className="flex items-start justify-between gap-2">
       <div>
-        <p className="font-medium">#{o._id.slice(-6).toUpperCase()} · {o.restaurant?.name}</p>
-        <p className="text-xs text-gray-500">🍽️ {t('rider.pickup')}: {o.restaurant?.address}</p>
+        <p className="font-medium">#{o._id.slice(-6).toUpperCase()} · {tr(o.restaurant)}</p>
+        <p className="text-xs text-gray-500">🍽️ {t('rider.pickup')}: {tr(o.restaurant, 'address')}</p>
         <p className="text-xs text-gray-500">🏠 {t('rider.drop')}: {o.address.text}</p>
       </div>
       <div className="text-right"><p className="font-semibold">{money(o.pricing.total)}</p><StatusBadge status={o.status} /></div>
     </div>
-    <p className="mt-2 text-sm text-gray-600">{o.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}</p>
+    <p className="mt-2 text-sm text-gray-600">{o.items.map((i) => `${i.qty}× ${tr(i)}`).join(', ')}</p>
     {o.user && <p className="text-sm text-gray-600">👤 {o.user.name} {o.user.phone && `· 📞 ${o.user.phone}`}</p>}
   </>
   )
@@ -92,7 +92,7 @@ export function RiderActive() {
     if (!hasActive || simulate || !navigator.geolocation) return
     const id = navigator.geolocation.watchPosition(
       (p) => sendPos({ lat: p.coords.latitude, lng: p.coords.longitude }),
-      () => toast.error('Location blocked. Enable GPS or use "Simulate movement"'),
+      () => toast.error(t('rider.gps')),
       { enableHighAccuracy: true, maximumAge: 2000 },
     )
     return () => navigator.geolocation.clearWatch(id)
@@ -119,7 +119,7 @@ export function RiderActive() {
   const setStatus = async (o, status) => {
     try {
       await api.patch(`/delivery/orders/${o._id}/status`, { status })
-      toast.success(status === 'delivered' ? 'Delivered. Great job!' : 'Delivery started')
+      toast.success(status === 'delivered' ? t('rider.delivered') : t('rider.started'))
       load()
     } catch (e) { toast.error(errMsg(e)) }
   }
